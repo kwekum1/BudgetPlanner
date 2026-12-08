@@ -41,7 +41,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Mixins, Watch } from "vue-property-decorator";
+import { Component, Prop, Vue, Watch } from "vue-property-decorator";
 //import ExpenseItem from "./ExpenseItem.vue";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import {
@@ -57,7 +57,6 @@ Vue.component("font-awesome-icon", FontAwesomeIcon);
 
 library.add(faUserSecret, faTrash);
 
-@Mixins
 class MyMixin extends Vue {
   public VerifyFloat(CaptureNumber: string) {
     var amount;
