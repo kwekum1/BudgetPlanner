@@ -1,25 +1,25 @@
 <template>
   <div>
     <line-chart
-      v-if="charttype === 'Line'"
+      v-if="charttype === 'Line' && hasData"
       :height="200"
       :chart-data="datacollection"
       :options="options"
     ></line-chart>
     <doughnut-chart
-      v-if="charttype === 'Pie'"
+      v-if="charttype === 'Pie' && hasData"
       :height="200"
       :chart-data="datacollection"
       :options="options"
     ></doughnut-chart>
     <bar-chart
-      v-if="charttype === 'Bar'"
+      v-if="charttype === 'Bar' && hasData"
       :height="200"
       :chart-data="datacollection"
       :options="options"
     ></bar-chart>
     <polar-area
-      v-if="charttype === 'PolarArea'"
+      v-if="charttype === 'PolarArea' && hasData"
       :height="200"
       :chart-data="datacollection"
       :options="options"
@@ -31,7 +31,7 @@
 import LineChart from "./ChartTypes/LineChart.js";
 import DoughnutChart from "./ChartTypes/DoughnutChart.js";
 import BarChart from "./ChartTypes/BarChart.js";
-import PolarArea from "./ChartTypes/PolarArea";
+import PolarArea from "./ChartTypes/PolarArea.js";
 
 export default {
   name: "ChartDisplay",
@@ -44,24 +44,48 @@ export default {
   props: ["charttype", "chartdata", "displayType", "chartlabels"],
   data() {
     return {
-      datacollection: {},
+      datacollection: {
+        labels: [],
+        datasets: []
+      },
       options: null
     };
+  },
+  computed: {
+    hasData() {
+      return (
+        this.datacollection &&
+        Array.isArray(this.datacollection.datasets) &&
+        this.datacollection.datasets.length > 0
+      );
+    }
   },
   mounted() {
     this.fillData();
     this.fillOptions();
   },
   watch: {
-    chartdata: function(info) {
-      this.fillData();
+    chartdata: {
+      handler() {
+        this.fillData();
+        this.fillOptions();
+      },
+      deep: true
+    },
+    chartlabels: {
+      handler() {
+        this.fillData();
+      },
+      deep: true
+    },
+    displayType() {
+      this.fillOptions();
     }
   },
   methods: {
     fillData() {
       this.datacollection = {
-        labels: this.chartlabels,
-        info: this.displayType,
+        labels: this.chartlabels || [],
         datasets: [
           {
             label: "Spending Chart",
@@ -74,7 +98,7 @@ export default {
               "#73d3e4",
               "#D4F586"
             ],
-            data: this.chartdata
+            data: this.chartdata || []
           }
         ]
       };
@@ -83,48 +107,44 @@ export default {
       return Math.floor(Math.random() * (50 - 5 + 1)) + 5;
     },
     fillOptions() {
+      const displayType = this.displayType;
       this.options = {
-        title: {
-          display: true,
-          text: "Budgeting Chart Information"
-        },
-        tooltips: {
-          callbacks: {
-            label: function(tooltipItem, data) {
-              var displayType = data.info;
-              if (displayType === "money") {
-                const sum = data.datasets[tooltipItem.datasetIndex].data.reduce(
-                  (total, n) => total + n,
-                  0
-                );
-
-                var label = data.labels[tooltipItem.index];
-                var value =
-                  data.datasets[tooltipItem.datasetIndex].data[
-                    tooltipItem.index
-                  ];
-                var percentage = ((value / sum) * 100).toFixed(2);
-                return (
-                  label + ": $" + value + " | " + percentage + "% of spending"
-                );
-              } else if (displayType === "percent") {
-                var percentLabel = data.labels[tooltipItem.index];
-                var percentValue =
-                  data.datasets[tooltipItem.datasetIndex].data[
-                    tooltipItem.index
-                  ];
-
-                return (
-                  percentLabel + ": " + percentValue + "% of monthly income"
-                );
-              } else
-                return (
-                  data.labels[tooltipItem.index] +
-                  ": " +
-                  data.datasets[tooltipItem.datasetIndex].data[
-                    tooltipItem.index
-                  ]
-                );
+        plugins: {
+          title: {
+            display: true,
+            text: "Budgeting Chart Information"
+          },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                const labels = context.chart.data.labels || [];
+                const data = context.dataset.data || [];
+                const index = context.dataIndex;
+                if (displayType === "money") {
+                  const sum = data.reduce((total, n) => total + +n, 0);
+                  const label = labels[index];
+                  const value = data[index];
+                  const percentage = sum
+                    ? ((value / sum) * 100).toFixed(2)
+                    : "0.00";
+                  return (
+                    label +
+                    ": $" +
+                    value +
+                    " | " +
+                    percentage +
+                    "% of spending"
+                  );
+                } else if (displayType === "percent") {
+                  return (
+                    labels[index] +
+                    ": " +
+                    data[index] +
+                    "% of monthly income"
+                  );
+                }
+                return labels[index] + ": " + data[index];
+              }
             }
           }
         }

@@ -1,4 +1,1 @@
-declare module "*.vue" {
-  import Vue from "vue";
-  export default Vue;
-}
+// Vue SFC module declarations live in env.d.ts

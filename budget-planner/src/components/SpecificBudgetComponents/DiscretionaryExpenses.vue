@@ -101,9 +101,7 @@
     </table>
 
     <span>
-      <b style="padding-right:2em; font-size: 2em">{{
-        DiscretionaryExpenseTotal | toCurrency
-      }}</b>
+      <b style="padding-right:2em; font-size: 2em">{{ toCurrency(DiscretionaryExpenseTotal) }}</b>
       <button
         class="btn btn-light btn-sm"
         v-on:click="ResetDiscretionaryExpenses()"
@@ -114,70 +112,65 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
+<script>
+import { toCurrency, VerifyFloat } from "@/utils/currency";
 
-@Component
-export default class DiscretionaryExpenses extends Vue {
-  CablePhoneInternet: string = "";
-  DiningOut: string = "";
-  RecClubDues: string = "";
-  MoviesAndEvents: string = "";
-  Hobbies: string = "";
-  Vacay: string = "";
-  Gifts: string = "";
-  Misc: string = "";
-  Other1: string = "";
-  Other2: string = "";
-  Other3: string = "";
-  Other4: string = "";
-
-  get DiscretionaryExpenseTotal(): number {
-    var total: number =
-      +this.VerifyFloat(this.CablePhoneInternet) +
-      +this.VerifyFloat(this.DiningOut) +
-      +this.VerifyFloat(this.RecClubDues) +
-      +this.VerifyFloat(this.MoviesAndEvents) +
-      +this.VerifyFloat(this.Hobbies) +
-      +this.VerifyFloat(this.Vacay) +
-      +this.VerifyFloat(this.Gifts) +
-      +this.VerifyFloat(this.Misc) +
-      +this.VerifyFloat(this.Other1) +
-      +this.VerifyFloat(this.Other2) +
-      +this.VerifyFloat(this.Other3) +
-      +this.VerifyFloat(this.Other4);
-    this.Submit(total);
-    return total;
+export default {
+  name: "DiscretionaryExpenses",
+  data() {
+    return {
+      CablePhoneInternet: "",
+      DiningOut: "",
+      RecClubDues: "",
+      MoviesAndEvents: "",
+      Hobbies: "",
+      Vacay: "",
+      Gifts: "",
+      Misc: "",
+      Other1: "",
+      Other2: "",
+      Other3: "",
+      Other4: "",
+      count: 0
+    };
+  },
+  computed: {
+    DiscretionaryExpenseTotal() {
+      var total =
+        +VerifyFloat(this.CablePhoneInternet) +
+        +VerifyFloat(this.DiningOut) +
+        +VerifyFloat(this.RecClubDues) +
+        +VerifyFloat(this.MoviesAndEvents) +
+        +VerifyFloat(this.Hobbies) +
+        +VerifyFloat(this.Vacay) +
+        +VerifyFloat(this.Gifts) +
+        +VerifyFloat(this.Misc) +
+        +VerifyFloat(this.Other1) +
+        +VerifyFloat(this.Other2) +
+        +VerifyFloat(this.Other3) +
+        +VerifyFloat(this.Other4);
+      this.$emit("inputData", total);
+      return total;
+    }
+  },
+  methods: {
+    toCurrency,
+    VerifyFloat,
+    increment() { this.count++; },
+    ResetDiscretionaryExpenses() {
+      this.CablePhoneInternet = "";
+      this.DiningOut = "";
+      this.RecClubDues = "";
+      this.MoviesAndEvents = "";
+      this.Hobbies = "";
+      this.Vacay = "";
+      this.Gifts = "";
+      this.Misc = "";
+      this.Other1 = "";
+      this.Other2 = "";
+      this.Other3 = "";
+      this.Other4 = "";
+    }
   }
-  count = 0;
-  increment() {
-    this.count++;
-  }
-
-  VerifyFloat(CaptureNumber: string) {
-    var amount;
-    if (Number.isNaN(Number.parseFloat(CaptureNumber))) amount = 0;
-    else amount = Number.parseFloat(CaptureNumber);
-    return amount;
-  }
-
-  Submit(totalSum: number) {
-    this.$emit("inputData", totalSum);
-  }
-
-  ResetDiscretionaryExpenses() {
-    this.CablePhoneInternet = "";
-    this.DiningOut = "";
-    this.RecClubDues = "";
-    this.MoviesAndEvents = "";
-    this.Hobbies = "";
-    this.Vacay = "";
-    this.Gifts = "";
-    this.Misc = "";
-    this.Other1 = "";
-    this.Other2 = "";
-    this.Other3 = "";
-    this.Other4 = "";
-  }
-}
+};
 </script>

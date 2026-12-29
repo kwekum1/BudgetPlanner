@@ -53,9 +53,7 @@
     </table>
 
     <span>
-      <b style="padding-right:2em; font-size: 2em">{{
-        TransportationExpenseTotal | toCurrency
-      }}</b>
+      <b style="padding-right:2em; font-size: 2em">{{ toCurrency(TransportationExpenseTotal) }}</b>
       <button
         class="btn btn-light btn-sm"
         v-on:click="ResetTransportationExpenses()"
@@ -66,52 +64,47 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
+<script>
+import { toCurrency, VerifyFloat } from "@/utils/currency";
 
-@Component
-export default class TransportationExpenses extends Vue {
-  AutoPayments: string = "";
-  AutoInsurance: string = "";
-  Gas: string = "";
-  MaintenanceLicense: string = "";
-  ParkingTollsBusTrain: string = "";
-  Other: string = "";
-
-  get TransportationExpenseTotal(): number {
-    var total: number =
-      +this.VerifyFloat(this.AutoPayments) +
-      +this.VerifyFloat(this.AutoInsurance) +
-      +this.VerifyFloat(this.Gas) +
-      +this.VerifyFloat(this.MaintenanceLicense) +
-      +this.VerifyFloat(this.ParkingTollsBusTrain) +
-      +this.VerifyFloat(this.Other);
-    this.Submit(total);
-    return total;
+export default {
+  name: "TransportationExpenses",
+  data() {
+    return {
+      AutoPayments: "",
+      AutoInsurance: "",
+      Gas: "",
+      MaintenanceLicense: "",
+      ParkingTollsBusTrain: "",
+      Other: "",
+      count: 0
+    };
+  },
+  computed: {
+    TransportationExpenseTotal() {
+      var total =
+        +VerifyFloat(this.AutoPayments) +
+        +VerifyFloat(this.AutoInsurance) +
+        +VerifyFloat(this.Gas) +
+        +VerifyFloat(this.MaintenanceLicense) +
+        +VerifyFloat(this.ParkingTollsBusTrain) +
+        +VerifyFloat(this.Other);
+      this.$emit("inputData", total);
+      return total;
+    }
+  },
+  methods: {
+    toCurrency,
+    VerifyFloat,
+    increment() { this.count++; },
+    ResetTransportationExpenses() {
+      this.AutoPayments = "";
+      this.AutoInsurance = "";
+      this.Gas = "";
+      this.MaintenanceLicense = "";
+      this.ParkingTollsBusTrain = "";
+      this.Other = "";
+    }
   }
-  count = 0;
-  increment() {
-    this.count++;
-  }
-
-  VerifyFloat(CaptureNumber: string) {
-    var amount;
-    if (Number.isNaN(Number.parseFloat(CaptureNumber))) amount = 0;
-    else amount = Number.parseFloat(CaptureNumber);
-    return amount;
-  }
-
-  Submit(totalSum: number) {
-    this.$emit("inputData", totalSum);
-  }
-
-  ResetTransportationExpenses() {
-    this.AutoPayments = "";
-    this.AutoInsurance = "";
-    this.Gas = "";
-    this.MaintenanceLicense = "";
-    this.ParkingTollsBusTrain = "";
-    this.Other = "";
-  }
-}
+};
 </script>

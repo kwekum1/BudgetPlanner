@@ -5,3 +5,9 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+# SPA fallback for Vue Router history mode
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

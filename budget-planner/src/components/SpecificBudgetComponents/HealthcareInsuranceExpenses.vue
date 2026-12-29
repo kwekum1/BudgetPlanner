@@ -53,9 +53,7 @@
     </table>
 
     <span>
-      <b style="padding-right:2em; font-size: 2em">{{
-        HealthcareExpenseTotal | toCurrency
-      }}</b>
+      <b style="padding-right:2em; font-size: 2em">{{ toCurrency(HealthcareExpenseTotal) }}</b>
       <button
         class="btn btn-light btn-sm"
         v-on:click="ResetHealthcareExpenses()"
@@ -66,52 +64,47 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
+<script>
+import { toCurrency, VerifyFloat } from "@/utils/currency";
 
-@Component
-export default class HealthcareInsuranceExpenses extends Vue {
-  HealthInsurance: string = "";
-  LifeInsurance: string = "";
-  DisabilityIncomeInsurance: string = "";
-  LongtermCareLicense: string = "";
-  MedicalDentalDrugs: string = "";
-  Other: string = "";
-
-  get HealthcareExpenseTotal(): number {
-    var total: number =
-      +this.VerifyFloat(this.HealthInsurance) +
-      +this.VerifyFloat(this.LifeInsurance) +
-      +this.VerifyFloat(this.DisabilityIncomeInsurance) +
-      +this.VerifyFloat(this.LongtermCareLicense) +
-      +this.VerifyFloat(this.MedicalDentalDrugs) +
-      +this.VerifyFloat(this.Other);
-    this.Submit(total);
-    return total;
+export default {
+  name: "HealthcareInsuranceExpenses",
+  data() {
+    return {
+      HealthInsurance: "",
+      LifeInsurance: "",
+      DisabilityIncomeInsurance: "",
+      LongtermCareLicense: "",
+      MedicalDentalDrugs: "",
+      Other: "",
+      count: 0
+    };
+  },
+  computed: {
+    HealthcareExpenseTotal() {
+      var total =
+        +VerifyFloat(this.HealthInsurance) +
+        +VerifyFloat(this.LifeInsurance) +
+        +VerifyFloat(this.DisabilityIncomeInsurance) +
+        +VerifyFloat(this.LongtermCareLicense) +
+        +VerifyFloat(this.MedicalDentalDrugs) +
+        +VerifyFloat(this.Other);
+      this.$emit("inputData", total);
+      return total;
+    }
+  },
+  methods: {
+    toCurrency,
+    VerifyFloat,
+    increment() { this.count++; },
+    ResetHealthcareExpenses() {
+      this.HealthInsurance = "";
+      this.LifeInsurance = "";
+      this.DisabilityIncomeInsurance = "";
+      this.LongtermCareLicense = "";
+      this.MedicalDentalDrugs = "";
+      this.Other = "";
+    }
   }
-  count = 0;
-  increment() {
-    this.count++;
-  }
-
-  VerifyFloat(CaptureNumber: string) {
-    var amount;
-    if (Number.isNaN(Number.parseFloat(CaptureNumber))) amount = 0;
-    else amount = Number.parseFloat(CaptureNumber);
-    return amount;
-  }
-
-  Submit(totalSum: number) {
-    this.$emit("inputData", totalSum);
-  }
-
-  ResetHealthcareExpenses() {
-    this.HealthInsurance = "";
-    this.LifeInsurance = "";
-    this.DisabilityIncomeInsurance = "";
-    this.LongtermCareLicense = "";
-    this.MedicalDentalDrugs = "";
-    this.Other = "";
-  }
-}
+};
 </script>
