@@ -58,9 +58,7 @@
         </table>
 
         <span>
-          <b style="padding-right:2em; font-size: 2em">{{
-            SavingAndInvestingTotal | toCurrency
-          }}</b>
+          <b style="padding-right:2em; font-size: 2em">{{ toCurrency(SavingAndInvestingTotal) }}</b>
           <button
             class="btn btn-light btn-sm"
             v-on:click="ResetSavingAndInvesting()"
@@ -73,52 +71,47 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Prop, Vue } from "vue-property-decorator";
+<script>
+import { toCurrency, VerifyFloat } from "@/utils/currency";
 
-@Component
-export default class SavingAndInvesting extends Vue {
-  EmergencyFund: string = "";
-  CollegeSavings: string = "";
-  ShortMidNeeds: string = "";
-  Retirement: string = "";
-  Misc: string = "";
-  Other1: string = "";
-
-  get SavingAndInvestingTotal(): number {
-    var total: number =
-      +this.VerifyFloat(this.EmergencyFund) +
-      +this.VerifyFloat(this.CollegeSavings) +
-      +this.VerifyFloat(this.ShortMidNeeds) +
-      +this.VerifyFloat(this.Retirement) +
-      +this.VerifyFloat(this.Misc) +
-      +this.VerifyFloat(this.Other1);
-    this.Submit(total);
-    return total;
+export default {
+  name: "SavingAndInvesting",
+  data() {
+    return {
+      EmergencyFund: "",
+      CollegeSavings: "",
+      ShortMidNeeds: "",
+      Retirement: "",
+      Misc: "",
+      Other1: "",
+      count: 0
+    };
+  },
+  computed: {
+    SavingAndInvestingTotal() {
+      var total =
+        +VerifyFloat(this.EmergencyFund) +
+        +VerifyFloat(this.CollegeSavings) +
+        +VerifyFloat(this.ShortMidNeeds) +
+        +VerifyFloat(this.Retirement) +
+        +VerifyFloat(this.Misc) +
+        +VerifyFloat(this.Other1);
+      this.$emit("inputData", total);
+      return total;
+    }
+  },
+  methods: {
+    toCurrency,
+    VerifyFloat,
+    increment() { this.count++; },
+    ResetSavingAndInvesting() {
+      this.EmergencyFund = "";
+      this.CollegeSavings = "";
+      this.ShortMidNeeds = "";
+      this.Retirement = "";
+      this.Misc = "";
+      this.Other1 = "";
+    }
   }
-  count = 0;
-  increment() {
-    this.count++;
-  }
-
-  VerifyFloat(CaptureNumber: string) {
-    var amount;
-    if (Number.isNaN(Number.parseFloat(CaptureNumber))) amount = 0;
-    else amount = Number.parseFloat(CaptureNumber);
-    return amount;
-  }
-
-  Submit(totalSum: number) {
-    this.$emit("inputData", totalSum);
-  }
-
-  ResetSavingAndInvesting() {
-    this.EmergencyFund = "";
-    this.CollegeSavings = "";
-    this.ShortMidNeeds = "";
-    this.Retirement = "";
-    this.Misc = "";
-    this.Other1 = "";
-  }
-}
+};
 </script>

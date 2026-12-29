@@ -1,33 +1,34 @@
 <template>
-  <div id="app">
-    <canvas id="planet-chart" width="200" height="200"></canvas>
+  <div>
+    <canvas ref="canvas"></canvas>
   </div>
 </template>
 
-<script type="text/javascript">
-import Chart from "chart.js";
-import planetChartData from "./chart-data.js";
+<script>
+import {
+  Chart as ChartJS,
+  Title,
+  Tooltip,
+  Legend,
+  BarElement,
+  CategoryScale,
+  LinearScale
+} from "chart.js";
+
+ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
 export default {
-  name: "chart",
-  props: [],
-  data() {
-    return {
-      planetChartData: planetChartData
-    };
-  },
+  name: "LegacyChart",
   mounted() {
-    this.createChart("planet-chart", this.planetChartData);
-  },
-  methods: {
-    createChart(chartId, chartData) {
-      const ctx = document.getElementById(chartId);
-      const myChart = new Chart(ctx, {
-        type: chartData.type,
-        data: chartData.data,
-        options: chartData.options
-      });
-    }
+    // Unused legacy helper chart; kept so the file still builds on Chart.js 4.
+    const ctx = this.$refs.canvas.getContext("2d");
+    new ChartJS(ctx, {
+      type: "bar",
+      data: {
+        labels: [],
+        datasets: [{ label: "Spending", data: [] }]
+      }
+    });
   }
 };
 </script>

@@ -14,10 +14,10 @@
             {{ option.Type }}
           </h4>
           <hr />
-          Total Spent: {{ GetBudgetStatByCategory(option.Id) | toCurrency }}
+          Total Spent: {{ toCurrency(GetBudgetStatByCategory(option.Id)) }}
           <br />
           Remaining Budget for Month:
-          {{ GetRemainingBudgetStatByCategory(option.Id) | toCurrency }}
+          {{ toCurrency(GetRemainingBudgetStatByCategory(option.Id)) }}
           <br />Status:
           <b v-if="GetRemainingBudgetStatByCategory(option.Id) >= 0.0"
             >Good Budgeting</b
@@ -34,14 +34,9 @@
 
       <div class="col-lg-8">
         <p>Welcome</p>
-        <full-calendar
+        <FullCalendar
           ref="fullCalendar"
-          @dateClick="handleDateClick"
-          @eventClick="handleDateClick"
-          :datesRender="handleMonthChange"
-          default-view="dayGridMonth"
-          :plugins="calendarPlugins"
-          :events="CalendarExpenseEvents"
+          :options="calendarOptions"
         />
       </div>
 
@@ -152,38 +147,70 @@
   </div>
 </template>
 
-<style lang="scss">
-@import "~@fullcalendar/core/main.css";
-@import "~@fullcalendar/daygrid/main.css";
-</style>
-
 <script>
-// @ is an alias to /src
-import FullCalendar from "@fullcalendar/vue";
+import FullCalendar from "@fullcalendar/vue3";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import moment from "moment";
-var $;
-$ = require("jquery");
+import $ from "jquery";
+import { toCurrency } from "@/utils/currency";
 
 export default {
   name: "calendarHistory",
+  components: {
+    FullCalendar
+  },
+  data() {
+    return {
+      selectedMonthOnCalendarYear: "",
+      selectedMonthOnCalendarAsNumber: "",
+      NewTitle: "",
+      NewCost: "",
+      NewAppEvent: {
+        Id: "",
+        propCost: "",
+        propTitle: "",
+        propExpenseType: "",
+        propAppExpense: "",
+        title: "",
+        color: "",
+        date: ""
+      },
+      BudgetCompareData: [],
+      dataForBudgetTypes: this.$store.getters.GetBudgetTypes,
+      selectedBudgetType: "",
+      CalendarExpenseEvents: this.$store.getters.GetAllCalendarEvents,
+      errors: []
+    };
+  },
+  computed: {
+    calendarOptions() {
+      return {
+        plugins: [dayGridPlugin, interactionPlugin],
+        initialView: "dayGridMonth",
+        events: this.CalendarExpenseEvents,
+        dateClick: this.handleDateClick,
+        eventClick: this.handleDateClick,
+        datesSet: this.handleMonthChange
+      };
+    }
+  },
   methods: {
+    toCurrency,
     handleDateClick(arg) {
       if (
         arg.event &&
         arg.event.extendedProps &&
         arg.event.extendedProps.propAppExpense
-      ) 
-      {
-                this.ResetForm();
+      ) {
+        this.ResetForm();
         this.NewAppEvent.Id = arg.event.extendedProps.Id;
         this.NewAppEvent.date = arg.event.extendedProps.date;
-        this.NewAppEvent.propExpenseType = arg.event.extendedProps.propExpenseType;
+        this.NewAppEvent.propExpenseType =
+          arg.event.extendedProps.propExpenseType;
         this.NewAppEvent.propCost = arg.event.extendedProps.propCost;
         this.NewAppEvent.propTitle = arg.event.extendedProps.propTitle;
         this.NewAppEvent.color = arg.event.extendedProps.color;
-
 
         window.console.log("Event Clicked; Showing extendprops");
         window.console.log(arg.event.extendedProps);
@@ -191,37 +218,19 @@ export default {
       } else {
         this.ResetForm();
         let calendarApi = this.$refs.fullCalendar.getApi();
-        calendarApi.gotoDate(arg.dateStr);
-        this.NewAppEvent.date = arg.dateStr;
+        if (arg.dateStr) {
+          calendarApi.gotoDate(arg.dateStr);
+          this.NewAppEvent.date = arg.dateStr;
+        }
         $("#myModal").modal();
       }
     },
-    handleMonthChange: function(arg) {
+    handleMonthChange(arg) {
       var CalendarStart = arg.view.currentStart;
       var check = moment(CalendarStart, "YYYY/MM/DD");
       this.selectedMonthOnCalendarYear = check.format("YYYY");
-      //var selectedMonthOnCalendarFirstDate = check.format("YYYY-MM-DD"); //first of the month date 2019-11-01
-      //var currentDate = moment().format("YYYY-MM-DD"); // current date
-      this.selectedMonthOnCalendarAsNumber = check.format("M"); // 11
-      // var TodayMonthAsNumber = moment().format("M");
-      // var TodayMonthsFirstDate = moment(
-      // new Date(new Date().getFullYear(), new Date().getMonth(), 1)
-      //).format("YYYY-MM-DD");
-
+      this.selectedMonthOnCalendarAsNumber = check.format("M");
       this.UpdateBudgetCompareData();
-
-      //   if (selectedMonthOnCalendarFirstDate < TodayMonthsFirstDate) {
-      /*  var lastDayOfMonthOnCalendar = moment(
-        new Date(
-          selectedMonthOnCalendarYear,
-          selectedMonthOnCalendarAsNumber - 1 + 1,
-          0
-        )
-      ).format("YYYY-MM-DD");
-      */ //     }
-
-      //working on here
-      //this.$store.commit("UpdateAsOfDateBudgetDifference", {currentMonth, gettersForStoreUse});
     },
     AddNewEvent() {
       this.validateNewEntry();
@@ -242,7 +251,6 @@ export default {
         this.NewAppEvent.color = `${this.NewAppEvent.propExpenseType.HexColor}`;
         this.NewAppEvent.propAppExpense = this.NewAppEvent.propExpenseType;
         this.NewAppEvent.propExpenseType = this.NewAppEvent.propExpenseType;
-        //this.NewAppEvent
 
         if (!this.NewAppEvent.Id) {
           newItemExpense.Id = +this.$store.getters.GetMaxIdOfAllExpenses + 1;
@@ -265,9 +273,6 @@ export default {
           window.console.log(this.CalendarExpenseEvents);
         }
 
-        //use to save info
-        //this.$auth.user.email;
-        //this.$auth.user.sub;
         this.UpdateBudgetCompareData();
         this.ResetForm();
         this.errors = [];
@@ -276,19 +281,20 @@ export default {
     },
     UpdateBudgetCompareData() {
       var gettersForStoreUse = this.$store.getters;
-      this.BudgetCompareData = this.$store.getters.CalculateAllCalendarExpenseTotals(
-        gettersForStoreUse,
-        new Date(
-          this.selectedMonthOnCalendarYear,
-          this.selectedMonthOnCalendarAsNumber - 1,
-          1
-        ),
-        new Date(
-          this.selectedMonthOnCalendarYear,
-          this.selectedMonthOnCalendarAsNumber,
-          0
-        )
-      );
+      this.BudgetCompareData =
+        this.$store.getters.CalculateAllCalendarExpenseTotals(
+          gettersForStoreUse,
+          new Date(
+            this.selectedMonthOnCalendarYear,
+            this.selectedMonthOnCalendarAsNumber - 1,
+            1
+          ),
+          new Date(
+            this.selectedMonthOnCalendarYear,
+            this.selectedMonthOnCalendarAsNumber,
+            0
+          )
+        );
     },
     GetBudgetStatByCategory(Id) {
       let obj = this.BudgetCompareData.find(o => o.Id === Id);
@@ -341,33 +347,6 @@ export default {
         this.errors.push("You must select a budget type");
       }
     }
-  },
-  components: {
-    FullCalendar // make the <FullCalendar> tag available
-  },
-  data() {
-    return {
-      selectedMonthOnCalendarYear: "",
-      selectedMonthOnCalendarAsNumber: "",
-      NewTitle: "",
-      NewCost: "",
-      NewAppEvent: {
-        Id: "",
-        propCost: "",
-        propTitle: "",
-        propExpenseType: "",
-        propAppExpense: "",
-        title: "",
-        color: "",
-        date: ""
-      },
-      BudgetCompareData: [],
-      calendarPlugins: [dayGridPlugin, interactionPlugin],
-      dataForBudgetTypes: this.$store.getters.GetBudgetTypes,
-      selectedBudgetType: "",
-      CalendarExpenseEvents: this.$store.getters.GetAllCalendarEvents,
-      errors: []
-    };
   }
 };
 </script>

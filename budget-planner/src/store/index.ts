@@ -1,10 +1,7 @@
-import Vue from "vue";
-import Vuex, { Store } from "vuex";
+import { createStore } from "vuex";
 import { version } from "../../package.json";
 
-Vue.use(Vuex);
-
-export default new Vuex.Store({
+export default createStore({
   state: {
     version: "",
     incomeInput: "",
@@ -310,15 +307,17 @@ export default new Vuex.Store({
       //alert('Initializing Local Storage')
       // Check if the ID exists
       if (localStorage.getItem("BudgetStoreStateInformation")) {
-        let store = JSON.parse(
+        let stored = JSON.parse(
           localStorage.getItem("BudgetStoreStateInformation") || "{}"
         );
 
-        if (store.version == version) {
-          this.replaceState(Object.assign(state, store));
+        if (stored.version == version) {
+          Object.assign(state, stored);
         } else {
           state.version = version;
         }
+      } else {
+        state.version = version;
       }
     },
     ResetSelectedExpenses(state, categoryTypeId) {

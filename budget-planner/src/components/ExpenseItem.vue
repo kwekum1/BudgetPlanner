@@ -1,24 +1,13 @@
-<script lang="ts">
-//import { Component, Prop, Vue, Mixins } from "vue-property-decorator";
-import Component from "vue-class-component";
-
-export default class ExpenseItem {
-  constructor(
-    id: number,
-    expenseTitle: string,
-    budgetPrice: string,
-    template: boolean
-  ) {
-    // super();
-    this.Id = id;
-    this.ExpenseTitle = expenseTitle;
-    this.BudgetPrice = budgetPrice;
-    this.Template = template;
+<script>
+export default {
+  name: "ExpenseItem",
+  props: {
+    Id: { type: Number, default: 0 },
+    ExpenseTitle: { type: String, default: "" },
+    BudgetPrice: { type: String, default: "" },
+    Template: { type: Boolean, default: false },
+    BudgetTypeId: { type: Number, default: 0 },
+    BudgetType: { type: Object, default: () => ({}) }
   }
-
-  Id: number = 0;
-  ExpenseTitle: string = "";
-  BudgetPrice: string = "";
-  Template: boolean = false;
-}
+};
 </script>

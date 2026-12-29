@@ -28,9 +28,7 @@
 
     <span>
       <b style="padding-right:2em; font-size: 2em">
-        {{
-        CalculateTotal | toCurrency
-        }}
+        {{ toCurrency(CalculateTotal) }}
       </b>
       <button
         class="btn btn-light btn-sm"
@@ -40,41 +38,11 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Prop, Vue, Watch } from "vue-property-decorator";
-//import ExpenseItem from "./ExpenseItem.vue";
-import { library } from "@fortawesome/fontawesome-svg-core";
-import {
-  faUserSecret,
-  faTrash,
-  faTrashAlt
-} from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
-//import Chart from "chart.js";
-//import planetChartData from './chart-data.js';
-
-Vue.component("font-awesome-icon", FontAwesomeIcon);
-
-library.add(faUserSecret, faTrash);
-
-class MyMixin extends Vue {
-  public VerifyFloat(CaptureNumber: string) {
-    var amount;
-    if (Number.isNaN(Number.parseFloat(CaptureNumber))) amount = 0;
-    else amount = Number.parseFloat(CaptureNumber);
-    return amount;
-  }
-}
+<script>
+import { toCurrency, VerifyFloat } from "@/utils/currency";
 
 class ExpenseItem {
-  constructor(
-    id: number,
-    expenseTitle: string,
-    budgetPrice: string,
-    template: boolean,
-    budgetTypeId: number,
-    budgetType : Object
-  ) {
+  constructor(id, expenseTitle, budgetPrice, template, budgetTypeId, budgetType) {
     this.Id = id;
     this.ExpenseTitle = expenseTitle;
     this.BudgetPrice = budgetPrice;
@@ -82,41 +50,32 @@ class ExpenseItem {
     this.BudgetType = budgetType;
     this.BudgetTypeId = budgetTypeId;
   }
-
-  Id: number = 0;
-  ExpenseTitle: string = "";
-  BudgetPrice: string = "";
-  Template: boolean = false;
-  BudgetTypeId: number = 4;
-  BudgetType : Object = {Id: 4, Type: "Household"}
-  //  ourChartData = planetChartData;
 }
 
-@Component
-export default class HouseholdandPersonalExpenses extends MyMixin {
-  constructor() {
-    super();
+export default {
+  name: "HouseholdandPersonalExpenses",
+  methods: {
+    toCurrency,
+    VerifyFloat,
+    AddNewCustomExpense() {
+      this.$store.commit(
+        "AddNewCustomExpense",
+        new ExpenseItem(Math.round(Math.random() * 1000), "", "", false, 4, { Id: 4, Type: "Household" })
+      );
+    },
+    RemoveItem(item) {
+      this.$store.commit("RemoveCustomExpenseItem", item);
+    },
+    ResetHouseholdandPersonalExpenses() {
+      this.$store.commit("ResetSelectedExpenses", 4);
+    }
+  },
+  computed: {
+    CalculateTotal() {
+      var objectArrayTotal = this.$store.getters.CalculateSelectedExpensesTotal(4);
+      this.$emit("inputData", objectArrayTotal);
+      return objectArrayTotal;
+    }
   }
-
-  AddNewCustomExpense() {
-    this.$store.commit(
-      "AddNewCustomExpense",
-      new ExpenseItem(Math.round(Math.random() * 1000), "", "", false, 4, {Id: 4, Type: "Household"})
-    );
-  }
-
-  get CalculateTotal(): number {
-    var objectArrayTotal = this.$store.getters.CalculateSelectedExpensesTotal(4);
-    this.$emit("inputData", objectArrayTotal);
-    return objectArrayTotal;
-  }
-
-  RemoveItem(item: ExpenseItem) {
-    this.$store.commit("RemoveCustomExpenseItem", item);
-  }
-
-  ResetHouseholdandPersonalExpenses() {
-this.$store.commit("ResetSelectedExpenses", 4);
-  }
-}
+};
 </script>
